@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rangga Foodcourt</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- LANDING PAGE -->
+  <section id="landing">
+    <div class="landing-content">
+      <div class="logo"></div>
+      <h1>Rangga Foodcourt</h1>
+      <p>Lezat. Cepat. Terjangkau.</p>
+      <div class="loader"></div>
+      <button onclick="startApp()">Masuk ke Menu</button>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <section id="main-content" style="display: none;">
+    <header>Rangga Foodcourt</header>
+
+    <div class="filter-bar">
+      <input type="text" id="search" placeholder="Cari menu..." />
+      <select id="category">
+        <option value="all">Semua Kategori</option>
+        <option value="makanan">Makanan</option>
+        <option value="minuman">Minuman</option>
+      </select>
+    </div>
+
+    <main id="menu-list"></main>
+
+    <div class="cart" id="cart">
+      <h2>Keranjang</h2>
+      <div id="cart-items"></div>
+      <div class="total" id="total">Total: Rp 0</div>
+    </div>
+
+    <footer>
+      &copy; 2025 Rangga Foodcourt<br />
+      <a href="https://www.instagram.com/ranggaaadhii" target="_blank">Instagram</a> |
+      <a href="https://www.facebook.com/ranggafc" target="_blank">Facebook</a>
+    </footer>
+  </section>
+
+  <script>
+    function startApp() {
+      document.getElementById("landing").style.display = "none";
+      document.getElementById("main-content").style.display = "block";
+    }
+
+    const menu = [
+      { id: 1, name: "Nasi Goreng", price: 20000, img: "nasigoreng.jpg", link: "resep-nasi-goreng.html", category: "makanan" },
+      { id: 2, name: "Ayam Bakar", price: 30000, img: "ayambakar.jpg", link: "resep-ayambakar.html", category: "makanan" },
+      { id: 3, name: "Mie Goreng", price: 18000, img: "mie_goreng.jpg", link: "#", category: "makanan" },
+      { id: 4, name: "Es Teh Manis", price: 5000, img: "esteh.jpg", link: "#", category: "minuman" },
+      { id: 5, name: "Sate Ayam", price: 25000, img: "sateayam.jpg", link: "#", category: "makanan" },
+      { id: 6, name: "Bakso Urat", price: 22000, img: "bakso.jpg", link: "#", category: "makanan" },
+      { id: 7, name: "Soto Ayam", price: 24000, img: "sotoayam.jpg", link: "#", category: "makanan" },
+      { id: 8, name: "Nasi Uduk", price: 17000, img: "nasiuduk.jpg", link: "#", category: "makanan" },
+      { id: 9, name: "Ikan Bakar", price: 35000, img: "ikanbakar.jpg", link: "#", category: "makanan" },
+      { id: 10, name: "Teh Tarik", price: 7000, img: "tehtarik.jpg", link: "#", category: "minuman" },
+      { id: 11, name: "Jus Alpukat", price: 12000, img: "jusalpukat.jpg", link: "#", category: "minuman" },
+      { id: 12, name: "Es Campur", price: 15000, img: "escampur.jpg", link: "#", category: "minuman" }
+    ];
+
+    let cart = [];
+    const menuListEl = document.getElementById("menu-list");
+    const cartItemsEl = document.getElementById("cart-items");
+    const totalEl = document.getElementById("total");
+
+    function renderMenu() {
+      menuListEl.innerHTML = "";
+      menu.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "menu-item";
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}" />
+          <h3>${item.name}</h3>
+          <p>Rp ${item.price.toLocaleString()}</p>
+          <button onclick="addToCart(${item.id})">Tambah ke Keranjang</button>
+        `;
+        menuListEl.appendChild(div);
+      });
+    }
+
+    function addToCart(id) {
+      const item = menu.find(i => i.id === id);
+      const cartItem = cart.find(i => i.id === id);
+      if (cartItem) {
+        cartItem.qty++;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function increaseQty(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        item.qty++;
+      }
+      renderCart();
+    }
+
+    function decreaseQty(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        item.qty--;
+        if (item.qty <= 0) {
+          cart = cart.filter(i => i.id !== id);
+        }
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      cartItemsEl.innerHTML = "";
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = `<p class="empty">Keranjang kosong</p>`;
+        totalEl.textContent = "Total: Rp 0";
+        return;
+      }
+
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <span>${item.name} x ${item.qty}</span>
+          <div>
+            <button onclick="decreaseQty(${item.id})">-</button>
+            <button onclick="increaseQty(${item.id})">+</button>
+          </div>
+          <span>Rp ${(item.price * item.qty).toLocaleString()}</span>
+        `;
+        cartItemsEl.appendChild(div);
+      });
+
+      totalEl.textContent = `Total: Rp ${total.toLocaleString()}`;
+    }
+
+    // Render menu saat halaman aktif
+    window.onload = function () {
+      renderMenu();
+      renderCart();
+    }
+      // Filter & Pencarian
+  const searchInput = document.getElementById("search");
+  const categorySelect = document.getElementById("category");
+
+  searchInput.addEventListener("input", renderMenu);
+  categorySelect.addEventListener("change", renderMenu);
+
+  function renderMenu() {
+    const keyword = searchInput.value.toLowerCase();
+    const category = categorySelect.value;
+
+    menuListEl.innerHTML = "";
+
+    const filtered = menu.filter(item => {
+      const matchName = item.name.toLowerCase().includes(keyword);
+      const matchCategory = category === "all" || item.category === category;
+      return matchName && matchCategory;
+    });
+
+    if (filtered.length === 0) {
+      menuListEl.innerHTML = "<p style='text-align:center'>Menu tidak ditemukan</p>";
+      return;
+    }
+
+    filtered.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "menu-item";
+      div.innerHTML = `
+        <img src="${item.img}" alt="${item.name}" />
+        <h3>${item.name}</h3>
+        <p>Rp ${item.price.toLocaleString()}</p>
+        <button onclick="addToCart(${item.id})">Tambah ke Keranjang</button>
+      `;
+      menuListEl.appendChild(div);
+    });
+  }
+
+  </script>
+</body>
+</html>
